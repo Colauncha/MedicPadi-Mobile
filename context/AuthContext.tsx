@@ -10,6 +10,7 @@ import {
 } from 'react';
 import {
   AuthUser,
+  MySubscription,
   ProfileData,
   RegisterData,
   apiGetProfile,
@@ -19,6 +20,7 @@ import {
   apiRegisterDeviceNotif,
   clearStoredToken,
   clearStoredUser,
+  getMySubscription,
   getStoredToken,
   getStoredUser,
   setUnauthorizedHandler,
@@ -32,6 +34,7 @@ interface AuthContextType {
   token: string | null;
   user: AuthUser | null;
   profile: ProfileData | null;
+  subscription: MySubscription | null;
   isLoading: boolean;
   isLoggedIn: boolean;
   login: (email: string, password: string) => Promise<void>;
@@ -39,6 +42,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   setProfile: (p: ProfileData | null) => void;
+  setSubscription: (s: MySubscription | null) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -81,6 +85,7 @@ function getTokenExpiryMs(token: string): number | null {
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [subscription, setSubscription] = useState<MySubscription | null>(null);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -109,6 +114,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setToken(null);
     setUser(null);
     setProfile(null);
+    setSubscription(null);
     setIsLoggedIn(false);
   }, [clearExpiryTimer]);
 
@@ -137,6 +143,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setToken(null);
       setUser(null);
       setProfile(null);
+      setSubscription(null);
       setIsLoggedIn(false);
     });
   }, []);
@@ -175,6 +182,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           setToken(tok);
           if (usr) setUser(usr);
           await fetchProfile(tok);
+          await getMySubscription(tok)
+          .then((sub) => {
+              if (mounted) setSubscription(sub);
+            })
+            .catch(() => {
+              if (mounted) setSubscription(null);
+            });
           if (mounted) setIsLoggedIn(JSON.parse(isLogged || 'false'));
         }
       } catch {
@@ -198,6 +212,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // Fetch profile once; derive authUser from login response or embedded profile.rest
     const profileRes = await apiGetProfile(accessToken);
     const authUser: AuthUser | undefined = res.user ?? profileRes?.rest;
+    const subscriptionRes = await getMySubscription(accessToken).catch(() => null);
     await Promise.all([
       storeToken(accessToken),
       storeUser(authUser || null),
@@ -206,6 +221,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setToken(accessToken);
     setUser(authUser || null);
     setProfile(profileRes);
+    setSubscription(subscriptionRes);
     setIsLoggedIn(true);
     const expoNotifToken = await registerForPushNotifications();
     if (Platform.OS === 'web') {
@@ -242,6 +258,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setToken(null);
     setUser(null);
     setProfile(null);
+    setSubscription(null);
     setIsLoggedIn(false);
   };
 
@@ -262,6 +279,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         logout,
         refreshProfile,
         setProfile,
+        subscription,
+        setSubscription,
       }}
     >
       {children}

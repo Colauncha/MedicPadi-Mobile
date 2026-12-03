@@ -481,6 +481,29 @@ export interface SearchResults {
   drugs: { data: DrugData[]; total: number };
   labTests: { data: LabTestData[]; total: number };
 }
+
+export interface SubscriptionPlans {
+  id: string,
+  createdAt: string,
+  updatedAt: string,
+  code: string,
+  audience: string,
+  name: string,
+  description: string,
+  price: number,
+  currency: string,
+  interval: string,
+  is_active: boolean,
+  features: string[],
+  sort_order: number
+}
+
+export interface MySubscription {
+
+  plan: SubscriptionPlans,
+}
+
+
 // ── Auth ──────────────────────────────────────────────────────────────────────
 
 export const apiRegister = (data: RegisterData) =>
@@ -930,3 +953,27 @@ export const apiMarkNotificationRead = (id: string, token: string) =>
 
 export const apiMarkAllNotificationsRead = (token: string) =>
   request<void>('PATCH', '/notifications/read-all', undefined, token);
+
+
+// ── Subscription ─────────────────────────────────────────────────────────
+export const getSubscriptionPlans = (token: string) =>
+  request<SubscriptionPlans[]>('GET', '/profile/subscriptions/plans', undefined, token);
+
+export const getMySubscription = (token: string) =>
+  request<MySubscription>('GET', '/profile/subscriptions/me', undefined, token);
+
+export const subscribeToPlan = (planCode: string, token: string) =>
+  request<{ message: string; authorization_url: string }>(
+    'POST',
+    `/profile/subscriptions/subscribe`,
+    {plan: planCode},
+    token
+  );
+
+export const cancelSubscription = (token: string) =>
+  request<{ message: string }>(
+    'POST',
+    `/profile/subscriptions/cancel`,
+    undefined,
+    token
+  );

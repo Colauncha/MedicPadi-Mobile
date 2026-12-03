@@ -220,6 +220,14 @@ const DashboardHeaderElement = ({
         <View style={styles.logoRowIcons}>
           <Pressable onPress={() => setShowSearch(true)}>
             <IconSymbol
+              name="sparkles"
+              size={24}
+              style={styles.icons}
+              color={appTheme.colors.mono.darkGray}
+            />
+          </Pressable>
+          <Pressable onPress={() => setShowSearch(true)}>
+            <IconSymbol
               name="magnifyingglass"
               size={24}
               style={styles.icons}
@@ -391,7 +399,7 @@ const ProviderCard = ({
 // ---------- Main screen ----------
 
 export default function HomeScreen() {
-  const { user, profile, token } = useAuth();
+  const { user, profile, token, subscription } = useAuth();
   const { theme: appTheme } = useTheme();
 
   const [doctors, setDoctors] = useState<ProfileFields[]>([]);
@@ -608,6 +616,31 @@ export default function HomeScreen() {
         fontSize: theme.typography.sizes.sm,
         color: theme.colors.purple.extraDeep,
         marginBottom: theme.spacing.sm,
+      },
+
+      aiSection: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.spacing.md,
+      },
+      aiSectionIcon: {
+        width: 60,
+        height: 60,
+        borderRadius: theme.radius.full,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: theme.colors.primary.base,
+      },
+      aiSectionText: {
+        fontSize: theme.typography.sizes.md,
+        fontWeight: '800',
+        color: theme.colors.text,
+      },
+      aiSectionSubText: {
+        fontSize: theme.typography.sizes.sm,
+        fontWeight: '400',
+        color: theme.colors.textMuted,
       },
       apptCard: {
         backgroundColor: theme.colors.surfaceCardLight,
@@ -864,6 +897,57 @@ export default function HomeScreen() {
               </View>
             </TouchableOpacity>
           ))}
+        </View>
+
+        {/* AI */}
+        <View style={styles.section}>
+          <View style={styles.apptCard}>
+            <TouchableOpacity
+              onPress={() => {
+                if (subscription?.plan.code === 'free') {
+                  AppAlert.alert(
+                    'Upgrade Required',
+                    'The AI Assistant feature requires a Basic or Premium subscription plan. Please upgrade your plan to access this feature.',
+                    [
+                      { text: 'Cancel', style: 'cancel' },
+                      {
+                        text: 'Upgrade Now',
+                        onPress: () =>
+                          router.push('/profile/ai' as Href, {
+                            withAnchor: true,
+                          }),
+                      },
+                    ]
+                  );
+                } else {
+                  router.push('/profile/ai' as Href, { withAnchor: true });
+                }
+              }}
+              style={styles.aiSection}
+            >
+              <View style={styles.aiSectionIcon}>
+                <IconSymbol
+                  name="sparkles"
+                  size={30}
+                  color={appTheme.colors.purple.deep}
+                />
+              </View>
+              <View>
+                <Text style={styles.aiSectionText}>AI Assistant</Text>
+                <Text style={styles.aiSectionSubText}>Chat with MedicPadi AI</Text>
+                {subscription?.plan.code === 'free' && (
+                  <Text style={styles.aiSectionSubText}>Requires Basic/Premium plan</Text>
+                )}
+              </View>
+              <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                <IconSymbol
+                  name="chevron.right"
+                  size={20}
+                  color={appTheme.colors.purple.deep}
+                />
+              </View>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Upcoming appointment */}

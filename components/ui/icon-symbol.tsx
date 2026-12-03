@@ -75,12 +75,21 @@ const MAPPING = {
   'pill.fill': 'local-pharmacy', // Pharmacy (Pill Capsule on iOS -> Cross Capsule on Android)
   'flask.fill': 'science',
 
+  // AI
+  'auto_awesome': 'auto-awesome',
+  sparkles: 'auto-awesome',
+  // 'brain.head.profile': 'neurology',
+
+  // Subscription
+  'crown.fill': 'workspace-premium',
+  'star.circle.fill': 'diamond', 
+
   // Tabs
   'house.fill': 'home',
   'gearshape.fill': 'settings',
   'person.fill': 'person',
   'calendar.badge.plus': 'calendar-view-month',
-} as IconMapping;
+} satisfies IconMapping;
 
 /**
  * An icon component that uses native SF Symbols on iOS, and Material Icons on Android and web.
