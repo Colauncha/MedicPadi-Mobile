@@ -20,7 +20,7 @@ import { AppAlert } from '@/components/ui/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const ProfilePage = () => {
-  const { user, token, profile, logout, refreshProfile } = useAuth();
+  const { user, token, profile, logout, refreshProfile, subscription } = useAuth();
   const { theme: appTheme } = useTheme();
 
   const [refreshing, setRefreshing] = useState(false);
@@ -71,6 +71,20 @@ const ProfilePage = () => {
       headerEmail: {
         fontSize: theme.typography.sizes.sm,
         color: theme.colors.textMuted,
+      },
+
+      headerSubscriptionContainer: {
+        width: '40%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        gap: theme.spacing.xs,
+      },
+
+      headerSubscription: {
+        fontSize: theme.typography.sizes.base,
+        color: theme.colors.textMuted,
+        marginTop: theme.spacing.xs,
       },
 
       headerIconsView: {
@@ -352,6 +366,8 @@ const ProfilePage = () => {
   const allergies = p?.allergies ?? [];
 
   const links: { label: string; icon: IconSymbolName; to: Href }[] = [
+    { label: 'AI Assistant', icon: 'sparkles', to: '/aiAssistant' },
+    { label: 'Subscription', icon: 'star.circle.fill', to: '/subscription' },
     { label: 'Medical History', icon: 'doc.text.fill', to: '/medicalHistory' },
     { label: 'Notifications', icon: 'bell.fill', to: '/notifications' },
     { label: 'Settings', icon: 'gearshape.fill', to: '/settings' },
@@ -443,9 +459,46 @@ const ProfilePage = () => {
             <ThemedText style={styles.headerEmail} numberOfLines={1}>
               {account.email}
             </ThemedText>
+            {subscription && (
+              <TouchableOpacity style={styles.headerSubscriptionContainer}>
+              <IconSymbol 
+                name={subscription.plan.name !== 'Premium' ? "crown.fill" : "star.circle.fill"}
+                size={14}
+                color={subscription.plan.name === 'Free' ? appTheme.colors.textMuted : appTheme.colors.primary.deep}
+                // style={{ position: 'absolute', top: 5, right: 5 }}
+              />
+              <ThemedText style={styles.headerSubscription} numberOfLines={1}>
+                {subscription.plan.name} Plan
+              </ThemedText>
+              </TouchableOpacity>
+            )}
           </View>
 
           <View style={styles.headerIconsView}>
+            <TouchableOpacity
+              onPress={() => router.push('/subscription', { withAnchor: true })}
+              accessibilityRole="button"
+              accessibilityLabel="Subscriptions"
+            >
+              <IconSymbol
+                name="star.circle.fill"
+                color={appTheme.colors.textSecondary}
+                style={styles.headerIcons}
+              />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => router.push('/aiAssistant', { withAnchor: true })}
+              accessibilityRole="button"
+              accessibilityLabel="AI Assistant"
+            >
+              <IconSymbol
+                name="sparkles"
+                color={appTheme.colors.textSecondary}
+                style={styles.headerIcons}
+              />
+            </TouchableOpacity>
+
             <TouchableOpacity
               onPress={() => router.push('/notifications')}
               accessibilityRole="button"

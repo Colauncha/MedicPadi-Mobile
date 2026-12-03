@@ -41,6 +41,8 @@ export const ProfilePage = () => {
       />
       <Stack.Screen name="notifications" />
       <Stack.Screen name="verifyEmail" options={titledHeader('Verify Email')} />
+      <Stack.Screen name="aiAssistant" options={titledHeader('AI Assistant')} />
+      <Stack.Screen name="subscription" options={titledHeader('Subscription')} />
     </Stack>
   );
 };
