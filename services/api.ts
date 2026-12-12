@@ -977,3 +977,108 @@ export const cancelSubscription = (token: string) =>
     undefined,
     token
   );
+
+
+// ── AI Assistant ───────────────────────────────────────────────────────
+
+export interface AiAgentMessageRequest {
+  sessionId?: string;
+  message: string;
+}
+
+export interface AiAgentMessageResponse {
+  sessionId: string;
+  reply: string;
+}
+
+export interface AiAgentActionRequest {
+  sessionId: string;
+}
+
+export interface AiChatResponse {
+  reply: string;
+  model?: string;
+  usage?: {
+    inputTokens: number;
+    outputTokens: number;
+  };
+}
+
+export interface AiChatHistoryMessage {
+  id?: string;
+  role: string;
+  content: string;
+  createdAt?: string;
+}
+
+export interface AiChatHistoryResponse {
+  sessionId: string;
+  messages: AiChatHistoryMessage[];
+}
+
+export interface AiProcessorRequest {
+  content: string;
+  operation: 'analyze';
+  instructions: string;
+}
+
+export const apiSendAiAgentMessage = (
+  data: AiAgentMessageRequest,
+  token: string
+) =>
+  request<AiAgentMessageResponse>(
+    'POST',
+    '/ai/agent/messages',
+    data,
+    token
+  );
+
+export const apiConfirmAiAgentAction = (
+  actionId: string,
+  data: AiAgentActionRequest,
+  token: string
+) =>
+  request<unknown>(
+    'POST',
+    `/ai/agent/actions/${encodeURIComponent(actionId)}/confirm`,
+    data,
+    token
+  );
+
+export const apiRejectAiAgentAction = (
+  actionId: string,
+  data: AiAgentActionRequest,
+  token: string
+) =>
+  request<unknown>(
+    'POST',
+    `/ai/agent/actions/${encodeURIComponent(actionId)}/reject`,
+    data,
+    token
+  );
+
+export const apiPostAiAgentSession = (sessionId: string, token: string) =>
+  request<unknown>(
+    'POST',
+    `/ai/agent/sessions/${encodeURIComponent(sessionId)}`,
+    undefined,
+    token
+  );
+
+export const apiProcessAiRequest = (
+  data: AiProcessorRequest,
+  token: string
+) => request<unknown>('POST', '/ai/processor', data, token);
+
+export const apiSendAiChatMessage = (
+  data: { message: string },
+  token: string
+) => request<AiChatResponse>('POST', '/ai/chat/', data, token);
+
+export const apiGetAiChatHistory = (sessionId: string, token: string) =>
+  request<AiChatHistoryResponse>(
+    'GET',
+    `/ai/chat/history/${encodeURIComponent(sessionId)}`,
+    undefined,
+    token
+  );

@@ -906,21 +906,24 @@ export default function HomeScreen() {
               onPress={() => {
                 if (subscription?.plan.code === 'free') {
                   AppAlert.alert(
-                    'Upgrade Required',
+                    'Paid plan Required',
                     'The AI Assistant feature requires a Basic or Premium subscription plan. Please upgrade your plan to access this feature.',
                     [
                       { text: 'Cancel', style: 'cancel' },
                       {
                         text: 'Upgrade Now',
                         onPress: () =>
-                          router.push('/profile/ai' as Href, {
+                          router.push('/(tabs)/(profile)/subscription' as Href, {
                             withAnchor: true,
                           }),
                       },
-                    ]
+                    ],
+                    {
+                      variant: 'info'
+                    }
                   );
                 } else {
-                  router.push('/profile/ai' as Href, { withAnchor: true });
+                  router.push('/(tabs)/(profile)/aiAssistant' as Href, { withAnchor: true });
                 }
               }}
               style={styles.aiSection}
@@ -929,7 +932,7 @@ export default function HomeScreen() {
                 <IconSymbol
                   name="sparkles"
                   size={30}
-                  color={appTheme.colors.purple.deep}
+                  color={appTheme.colors.primary.extraDeep}
                 />
               </View>
               <View>
@@ -943,7 +946,7 @@ export default function HomeScreen() {
                 <IconSymbol
                   name="chevron.right"
                   size={20}
-                  color={appTheme.colors.purple.deep}
+                  color={appTheme.colors.primary.extraDeep}
                 />
               </View>
             </TouchableOpacity>
