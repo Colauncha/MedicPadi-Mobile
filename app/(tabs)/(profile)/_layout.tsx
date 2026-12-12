@@ -11,8 +11,8 @@ export const ProfilePage = () => {
   // const styles = useThemedStyles((theme) => StyleSheet.create({}));
   const { theme } = useTheme();
 
-  const titledHeader = (title: string) => ({
-    headerShown: true,
+  const titledHeader = (title: string, header: boolean = true) => ({
+    headerShown: header,
     title,
     headerTitleAlign: 'center' as const,
     headerTitleStyle: {
@@ -41,7 +41,7 @@ export const ProfilePage = () => {
       />
       <Stack.Screen name="notifications" />
       <Stack.Screen name="verifyEmail" options={titledHeader('Verify Email')} />
-      <Stack.Screen name="aiAssistant" options={titledHeader('AI Assistant')} />
+      <Stack.Screen name="aiAssistant" options={titledHeader('AI Assistant', false)} />
       <Stack.Screen name="subscription" options={titledHeader('Subscription')} />
     </Stack>
   );

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import {
   ActivityIndicator,
   FlatList,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MarkdownMessage } from '@/components/ai/MarkdownMessage';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAuth } from '@/context/AuthContext';
 import { useThemedStyles } from '@/hooks/useThemedStyle';
@@ -42,6 +43,7 @@ export default function AiAssistantScreen() {
   const router = useRouter();
   const { token, user, subscription } = useAuth();
   const { theme } = useTheme();
+  const headerHeight = useHeaderHeight();
   const canUseAssistant = subscription?.plan.code !== 'free';
   const sessionStorageKey = `medicpadi_ai_session_${user?.id ?? 'active'}`;
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -64,7 +66,7 @@ export default function AiAssistantScreen() {
         flex: 1,
       },
       content: {
-        flexGrow: 1,
+        flex: 1,
         paddingHorizontal: appTheme.spacing.base,
         paddingTop: appTheme.spacing.md,
         paddingBottom: appTheme.spacing.md,
@@ -114,7 +116,7 @@ export default function AiAssistantScreen() {
         fontWeight: '600',
       },
       list: {
-        flexGrow: 1,
+        flex: 1,
       },
       listContent: {
         flexGrow: 1,
@@ -406,9 +408,14 @@ export default function AiAssistantScreen() {
             isUser ? styles.userBubble : styles.assistantBubble,
           ]}
         >
-          <Text style={isUser ? styles.userMessage : styles.assistantMessage}>
-            {item.content}
-          </Text>
+          {isUser ? (
+            <Text style={styles.userMessage}>{item.content}</Text>
+          ) : (
+            <MarkdownMessage
+              content={item.content}
+              textStyle={styles.assistantMessage}
+            />
+          )}
         </View>
       </View>
     );
@@ -445,10 +452,11 @@ export default function AiAssistantScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={['bottom']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <KeyboardAvoidingView
         style={styles.keyboard}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior="padding"
+        keyboardVerticalOffset={headerHeight}
       >
         <View style={styles.content}>
           <View style={styles.toolbar}>
@@ -536,6 +544,9 @@ export default function AiAssistantScreen() {
                     ) : null
                   }
                   onContentSizeChange={() =>
+                    listRef.current?.scrollToEnd({ animated: true })
+                  }
+                  onLayout={() =>
                     listRef.current?.scrollToEnd({ animated: true })
                   }
                 />

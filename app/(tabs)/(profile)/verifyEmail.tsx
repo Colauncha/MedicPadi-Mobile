@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -24,6 +24,7 @@ const OTP_LENGTH = 6;
 export default function VerifyEmailScreen() {
   const { profile, user, token, refreshProfile } = useAuth();
   const { theme: appTheme } = useTheme();
+  const headerHeight = useHeaderHeight();
   // `sent=1` means the caller already requested a code (e.g. the profile banner).
   const { sent } = useLocalSearchParams<{ sent?: string }>();
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(''));
@@ -213,7 +214,8 @@ export default function VerifyEmailScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
     >
       <View style={styles.content}>
         <View style={styles.iconRow}>

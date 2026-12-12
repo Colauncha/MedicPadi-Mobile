@@ -6,7 +6,6 @@ import {
   Dimensions,
   FlatList,
   KeyboardAvoidingView,
-  Platform,
   RefreshControl,
   StyleSheet,
   Text,
@@ -259,7 +258,7 @@ export default function ProviderGrid({
       </View>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior="padding"
       >
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>

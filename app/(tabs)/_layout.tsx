@@ -32,6 +32,7 @@ export default function TabLayout() {
           fontFamily: theme.typography.fonts?.rounded,
         },
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         tabBarButton: HapticTab,
         // Reset each tab's nested stack when leaving it, so pressing a tab always lands on its root screen
         popToTopOnBlur: true,
